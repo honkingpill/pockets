@@ -1,0 +1,69 @@
+{
+  "group/pockets": {
+    "orientation": "inherit",
+    "modules": [
+      "custom/pockets",
+      "custom/pockets-q",
+      "custom/pockets-w",
+      "custom/pockets-e",
+      "custom/pockets-r",
+      "custom/pockets-a",
+      "custom/pockets-s",
+      "custom/pockets-d",
+      "custom/pockets-f"
+    ]
+  },
+  "custom/pockets": {
+    "format": "▦",
+    "on-click": "~/.config/pockets/pockets",
+    "tooltip-format": "Pockets"
+  },
+  "custom/pockets-q": {
+    "format": "Q",
+    "tooltip-format": "Temporary",
+    "on-click": "~/.config/pockets/pockets q",
+    "on-click-right": "~/.config/pockets/pockets q send"
+  },
+  "custom/pockets-w": {
+    "format": "W",
+    "tooltip-format": "Browser",
+    "on-click": "~/.config/pockets/pockets w",
+    "on-click-right": "~/.config/pockets/pockets w send"
+  },
+  "custom/pockets-e": {
+    "format": "E",
+    "tooltip-format": "Media",
+    "on-click": "~/.config/pockets/pockets e",
+    "on-click-right": "~/.config/pockets/pockets e send"
+  },
+  "custom/pockets-r": {
+    "format": "R",
+    "tooltip-format": "Files",
+    "on-click": "~/.config/pockets/pockets r",
+    "on-click-right": "~/.config/pockets/pockets r send"
+  },
+  "custom/pockets-a": {
+    "format": "A",
+    "tooltip-format": "Chat",
+    "on-click": "~/.config/pockets/pockets a",
+    "on-click-right": "~/.config/pockets/pockets a send"
+  },
+  "custom/pockets-s": {
+    "format": "S",
+    "tooltip-format": "Gaming",
+    "on-click": "~/.config/pockets/pockets s",
+    "on-click-right": "~/.config/pockets/pockets s send"
+  },
+  "custom/pockets-d": {
+    "format": "D",
+    "tooltip-format": "Terminal",
+    "on-click": "~/.config/pockets/pockets d",
+    "on-click-right": "~/.config/pockets/pockets d send"
+  },
+  "custom/pockets-f": {
+    "format": "F",
+    "tooltip-format": "Notes",
+    "on-click": "~/.config/pockets/pockets f",
+    "on-click-right": "~/.config/pockets/pockets f send"
+  }
+}

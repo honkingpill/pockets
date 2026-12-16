@@ -1,0 +1,14 @@
+{
+  "q": "Temporary",
+  "w": "Browser",
+  "e": "Media",
+  "r": "Files",
+  "a": "Chat",
+  "s": "Games",
+  "d": "Terminal",
+  "f": "Notes",
+  "hint": "Shift + key  ·  Move window     Esc  ·  Close",
+  "empty": "Empty pocket   ·   Shift + %1 to move a window here",
+  "tip": "Pockets   ·   Super + S",
+  "shortcut": "%1 · %2   |   Left click to toggle · Right click to move window"
+}

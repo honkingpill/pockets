@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+import sys, os, json, shutil, subprocess as sp
+from pathlib import Path
+base=Path(__file__).resolve().parent
+keys='qwerasdf'
+names=dict(zip(keys,'temp web media files scratchpad games term notes'.split()))
+lang='ru' if (os.getenv('LC_ALL') or os.getenv('LC_MESSAGES') or os.getenv('LANG','')).startswith('ru') else 'en'
+labels=json.loads((base/'art.pockets/i18n'/f'{lang}.json').read_text())
+def ctl(*args):
+    return sp.check_output(['hyprctl',*args],text=True,timeout=4).strip()
+def query(name):
+    return json.loads(ctl('-j',name))
+def dispatch(*args):
+    result=ctl('dispatch',*args)
+    if result!='ok': raise RuntimeError(result)
+def action(k,send=False):
+    if k not in names: raise SystemExit('Unknown key')
+    if (base/'mode').read_text().strip()=='lua':
+        result=ctl('eval',f"art_pockets('{k}',{str(send).lower()})")
+        if result!='ok': raise RuntimeError(result)
+        return
+    target='special:'+names[k]
+    if send: return dispatch('movetoworkspacesilent',target)
+    if current()!=target:
+        windows=query('clients')
+        match=next((w for w in windows if w['class'].lower() in classes.get(k,[])),None)
+        if match:
+            if match['workspace']['name']!=target:
+                dispatch('movetoworkspacesilent',target+',address:'+match['address'])
+        elif k in apps and (k!='d' or not any(w['workspace']['name']==target for w in windows)):
+            if not apps[k]: raise SystemExit('Missing application: '+k)
+            dispatch('exec',f'[workspace {target} silent] '+apps[k])
+    dispatch('togglespecialworkspace',names[k])
+def current():
+    return next((m['specialWorkspace']['name'] for m in query('monitors') if m['focused']),'')
+def picker():
+    import ctypes
+    layerlib=ctypes.CDLL("libgtk4-layer-shell.so.0",mode=ctypes.RTLD_GLOBAL)
+    import gi
+    gi.require_version('Gtk4LayerShell','1.0')
+    gi.require_version('Gtk','4.0')
+    from gi.repository import Gtk4LayerShell as Layer, Gtk, Gdk, GLib
+    loop=GLib.MainLoop()
+    win=Gtk.Window()
+    Layer.init_for_window(win)
+    if not Layer.is_layer_window(win): raise RuntimeError("GTK layer shell failed")
+    Layer.set_namespace(win,'pockets')
+    Layer.set_layer(win,Layer.Layer.OVERLAY)
+    Layer.set_keyboard_mode(win,Layer.KeyboardMode.EXCLUSIVE)
+    grid=Gtk.Grid(column_spacing=7,row_spacing=7,column_homogeneous=True)
+    for edge in ('top','bottom','start','end'): getattr(grid,'set_margin_'+edge)(14)
+    win.set_child(grid)
+    counts={w['name']:w['windows'] for w in query('workspaces')}
+    hint=Gtk.Label(label=labels['hint'])
+    grid.attach(hint,0,2,4,1)
+    def choose(k,send):
+        if not send and k in 'qwers' and not counts.get('special:'+names[k]):
+            hint.set_text(labels['empty'].replace('%1',k.upper()))
+            return
+        win.hide()
+        loop.quit()
+        action(k,send)
+    for i,k in enumerate(keys):
+        n=counts.get('special:'+names[k],0)
+        b=Gtk.Button(label=k.upper()+('   ·   '+str(n) if n else '')+'\n'+labels[k])
+        b.set_size_request(108,70)
+        if n: b.add_css_class('suggested-action')
+        b.connect('clicked',lambda _,k=k:choose(k,False))
+        right=Gtk.GestureClick(button=3)
+        right.connect('pressed',lambda *_,k=k:choose(k,True))
+        b.add_controller(right)
+        grid.attach(b,i%4,i//4,1,1)
+    def press(_,val,code,state):
+        if val==Gdk.KEY_Escape: loop.quit()
+        elif code in (24,25,26,27,38,39,40,41):
+            choose(keys[(24,25,26,27,38,39,40,41).index(code)],bool(state&Gdk.ModifierType.SHIFT_MASK))
+        return True
+    keyboard=Gtk.EventControllerKey()
+    keyboard.connect('key-pressed',press)
+    win.add_controller(keyboard)
+    win.connect('close-request',lambda *_:loop.quit())
+    GLib.timeout_add_seconds(30,lambda:loop.quit())
+    win.present()
+    loop.run()
+if __name__=='__main__':
+    apps=json.loads((base/'apps.json').read_text())
+    classes={'a':['org.telegram.desktop','telegram-desktop','telegram'],'f':['obsidian','md.obsidian.obsidian']}
+    if len(sys.argv)>1: action(sys.argv[1],sys.argv[2:]==['send'])
+    else:
+        active=current()
+        key=next((k for k,n in names.items() if active=='special:'+n),None)
+        if key: action(key)
+        else:
+            import fcntl
+            lock=open(Path(os.environ['XDG_RUNTIME_DIR'])/'pockets.lock','a')
+            try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError: sys.exit()
+            picker()

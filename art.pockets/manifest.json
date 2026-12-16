@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"art.pockets","name":"Pockets","version":"1.0.0","author":"art","description":"Two rows of Hyprland scratchpads","kinds":["bar-widget"],"entryPoints":{"barWidget":"BarWidget.qml"},"barWidget":{"displayName":"Pockets","description":"Choose a pocket or move a window","category":"Tools","allowMultiple":false,"defaultSection":"left"}}
